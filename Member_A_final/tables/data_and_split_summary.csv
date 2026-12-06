@@ -1,0 +1,4 @@
+split,period_start,period_end,calendar_days,raw_requests_in_selected_zips,evaluation_windows,evaluation_target_days,first_scored_date,last_scored_date
+training,2023-01-01,2024-12-31,731,181162,0,0,,
+validation,2025-01-01,2025-06-30,181,45941,25,175,2025-01-01,2025-06-24
+test,2025-07-01,2025-12-31,184,41023,26,182,2025-07-01,2025-12-29

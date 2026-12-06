@@ -1,0 +1,509 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.75in,textheight=9in,columnsep=0.25in,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs}
+\usepackage[normalem]{ulem}
+\usepackage{xcolor}
+\usepackage[round]{natbib}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+
+\captionsetup{font=small,labelfont=it,labelsep=period}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\definecolor{insc}{RGB}{0,84,190}
+\definecolor{delc}{RGB}{205,30,30}
+\definecolor{cmtc}{RGB}{196,98,0}
+\definecolor{todoc}{RGB}{128,40,160}
+
+% ---- suggestion markup -------------------------------------------------
+\DeclareRobustCommand{\sg}[1]{{\setlength{\fboxsep}{0.7pt}\colorbox{yellow!75}{\sffamily\bfseries\tiny #1}}\,}
+\DeclareRobustCommand{\ins}[2]{\sg{#1}{\color{insc}#2}}
+\DeclareRobustCommand{\del}[2]{\sg{#1}{\color{delc}\sout{#2}}}
+\DeclareRobustCommand{\rep}[3]{\sg{#1}{\color{delc}\sout{#2}} {\color{insc}#3}}
+\DeclareRobustCommand{\cmt}[2]{\sg{#1}{\color{cmtc}\sffamily\footnotesize [Comment: #2]}}
+\DeclareRobustCommand{\todo}[1]{{\color{todoc}\sffamily\footnotesize\bfseries [TODO: #1]}}
+\newenvironment{insblock}[1]{\par\noindent\sg{#1}\color{insc}\ignorespaces}{\par}
+\DeclareRobustCommand{\newfig}[1]{{\setlength{\fboxsep}{2pt}\fcolorbox{insc}{white}{#1}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small\bfseries Austin 311 Service Demand Forecasting}
+\fancyhead[R]{\tiny\sffamily\color{cmtc}must-fix version}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.8pt}
+
+\begin{document}
+
+\twocolumn[
+\vspace{-4pt}
+\hrule height 1pt
+\vspace{10pt}
+\begin{center}
+{\Large\bfseries Austin 311 Service Demand Forecasting: Comparing Conventional Machine\\[2pt] Learning and Pretrained Time-Series Models\par}
+\end{center}
+\vspace{6pt}
+\hrule height 1pt
+\vspace{12pt}
+\begin{center}
+{\bfseries Xiner Tan\,$^{1}$\quad Cihang Huang\,$^{1}$\quad Jisu Kim\,$^{1}$}
+\end{center}
+\vspace{6pt}
+\noindent{\setlength{\fboxsep}{6pt}\fcolorbox{gray!60}{gray!7}{\parbox{\dimexpr\textwidth-14pt}{\small\sffamily
+\textbf{Must-fix version (Dec.\ 5, 2026).} Only changes needed to fix errors, remove internal notes, or meet the submission requirements; optional improvements are left out. Not the submission file: the layout only approximates the ICML template.\\[3pt]\textbf{Legend:}\ \ {\color{insc}blue = insertion}\ \ $\cdot$\ \ {\color{delc}\sout{red = deletion}}\ \ $\cdot$\ \ {\color{cmtc}orange = comment}\ \ $\cdot$\ \ {\color{todoc}\bfseries purple = needs teammate input}\ \ $\cdot$\ \ \sg{M1}= item number.}}}
+\vspace{14pt}
+]
+
+{\let\thefootnote\relax\footnotetext{$^{1}$The University of Texas at Austin, Austin, Texas, USA. ECE 381K Applied Machine Learning, Fall 2026. Course project report.}}
+
+\begin{center}\textbf{\large Abstract}\end{center}
+\vspace{-6pt}
+\begin{quote}
+We study seven-day-ahead forecasting of Austin 311 service requests for nine ZIP codes and their aggregate. Using 268,126 requests from 2023--2025, we compare seasonal baselines and a direct multi-output Random Forest with six pretrained time-series models under shared chronological splits and weekly forecast windows. The strongest pretrained models outperform the conventional baselines without fine-tuning: the original demand-only TimesFM-3.0 benchmark achieves a test ZIP mean absolute error (MAE) of 5.84, compared with 6.24 for Random Forest and 8.13 for seasonal naive. Calendar information helps Chronos-2 and TimesFM-3.0, whereas historical department features have model-dependent effects. Hierarchical reconciliation removes disagreement between ZIP and aggregate predictions, but its accuracy benefit is not guaranteed: Chronos-2 top-down reconciliation slightly worsens test ZIP MAE, while the final TimesFM-3.0 calendar-aware result reaches 5.64.
+\cmt{M1}{Keep 5.64 only if the calendar-aware rule, its validation score and its code are added (see M6, M12). Otherwise replace the text after the colon with: ``Chronos-2 top-down reconciliation removes the aggregation gap (9.67 to 0) but slightly worsens test ZIP MAE (5.82 to 5.87).''}
+
+These findings separate predictive accuracy, contextual information, and cross-level consistency as distinct requirements for useful service-demand forecasts.
+\end{quote}
+
+\section{Introduction and Background}
+
+Austin 311 service requests provide a practical setting for short-term demand forecasting \citep{cityofaustin}.  Anticipating high-demand days and locations could support workload planning, but independent local and aggregate forecasts may disagree. We therefore study both prediction quality and consistency across geographic levels.
+
+Our task is to predict seven future daily request counts for nine selected ZIP codes and their sum, denoted TOTAL. We address three questions: Do pretrained time-series models outperform conventional baselines? Do known calendar variables and historical service composition improve accuracy? Can reconciliation enforce additive consistency without sacrificing accuracy?
+
+\textbf{Related methods.} Seasonal forecasting exploits repeated weekly patterns, while Random Forest \ins{M2}{\citep{breiman2001}} learns nonlinear relationships from engineered lag and calendar features \citep{sklearn}. Pretrained forecasting systems offer a complementary approach: Chronos, Moirai, TiRex, and TimesFM provide model families that can be applied through their released inference implementations \citep{chronosgh,moiraihf,tirexhf,timesfmgh}\ins{M2}{ and are described in the corresponding papers \citep{ansari2024chronos,ansari2025chronos2,woo2024moirai,auer2025tirex,das2024timesfm}}. Our comparison uses the project configurations of these models rather than training new foundation models. Hierarchical forecast reconciliation adjusts predictions to respect known aggregation constraints \citep{fpp3}\ins{M2}{; MinT weights the adjustment by an estimate of the forecast-error covariance \citep{wickramasuriya2019}}. Its purpose differs from fitting a forecasting model: coherent forecasts need not be more accurate on unseen data. \ins{M2}{For 311 data specifically, \citet{cheng2022miami} predict request volume across Miami-Dade census tracts with random forests, support vector machines, regularized regression and gradient boosting; their study is cross-sectional, whereas we forecast daily demand at two aggregation levels.}
+
+\textbf{Contributions.} We contribute an applied comparison, not a new architecture: a daily ZIP--TOTAL panel and shared rolling-origin protocol; conventional and six-model pretrained benchmarks; contextual-feature experiments; and cross-level reconciliation analysis. Separate ZIP and TOTAL metrics expose trade-offs hidden by a single pooled score.
+
+\section{Data and Evaluation Protocol}
+\subsection{Collection, Preparation, and Exploration}
+
+The source is the City of Austin open 311 dataset \citep{cityofaustin}. The project uses a CSV export, restricts records to 2023--2025 and the selected ZIP codes, and aggregates requests by date and ZIP. The selected codes are 78701, 78702, 78703, 78705, 78722, 78723, 78751, 78752, and 78756. TOTAL sums these nine ZIP codes, not all of Austin; the subset is not assumed to be citywide-representative. \ins{M3}{We focus on central Austin around downtown and the University of Texas campus; the nine codes mix high-volume areas (78702: 54.4 requests/day) and low-volume areas (78722: 10.7 requests/day).} \todo{Xiner: one sentence on why these nine ZIPs.} \ins{M3}{The export was downloaded on} \todo{date}\ins{M3}{; each request is dated by its} \todo{Created Date?} \ins{M3}{field, and records with missing or out-of-scope ZIP codes are excluded} \todo{number removed}\ins{M3}{.}
+
+The resulting data contain 268,126 requests and a complete panel of 1,096 dates across ten series, or 10,960 rows. Checks on the processed panel confirm unique date--ZIP keys, complete daily coverage, and exact agreement between TOTAL and the sum of the nine ZIP counts. The calendar fields include weekday, weekend, month, holiday indicator, and holiday name. The expanded department file adds six count columns, whose row-wise sum also equals the request count.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig1-2.png}
+\caption{Mean daily TOTAL demand by weekday in the training period (2023--2024). TOTAL includes only the nine study ZIP codes.}
+\label{fig:weekday}
+\end{figure}
+
+\begin{table}[t]
+\caption{Shared temporal protocol. The window counts refer to the actual evaluated seven-day windows, not every day in each half-year. }
+\label{tab:split}
+\centering\small
+\begin{tabular}{lll}
+\toprule
+Split & Nominal period & Windows\\
+\midrule
+Training & Jan.\ 2023--Dec.\ 2024 & --\\
+Validation & Jan.--Jun.\ 2025 & 25\\
+Test & Jul.--Dec.\ 2025 & 26\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:weekday} shows the training-period weekly pattern: Friday has the highest demand and Sunday the lowest, motivating seasonal baselines and calendar inputs without consulting test data.
+
+
+
+\subsection{Chronological Splits and Rolling Forecasts}
+
+Table~\ref{tab:split} gives the common split. Conventional models are fitted using 2023--2024 data; validation is used for configuration selection, and the test interval is reserved for evaluation. Each forecast origin produces seven daily predictions. Origins advance weekly, so evaluated target windows do not overlap. 
+
+The exported validation targets cover January 1--June 24, 2025 (175 days); test targets cover July 1--December 29, 2025 (182 days). Thus, test ZIP metrics use $26\times7\times9=1{,}638$ predictions, and TOTAL metrics use 182. At each origin, observed demand is available only through that date. Later windows may use newly observed history, but model settings remain fixed; this is rolling evaluation, not access to future targets. Future calendar information is allowed because it is known when the forecast is issued.
+
+\subsection{Accuracy and Coherence Metrics}
+
+For a set of $N$ forecast--target pairs, we compute
+\begin{equation}
+\begin{aligned}
+\mathrm{MAE} &= \frac{1}{N}\sum_{j=1}^{N}|y_j-\hat y_j|,\\
+\mathrm{RMSE} &= \sqrt{\frac{1}{N}\sum_{j=1}^{N}(y_j-\hat y_j)^2}.
+\end{aligned}
+\end{equation}
+ZIP scores pool all nine ZIP codes with equal weight per prediction; TOTAL is evaluated separately because its scale is larger. MAE is reported in requests per day, and RMSE gives greater weight to large errors. Validation ZIP MAE is the primary selection criterion. 
+
+For each target forecast, let $\hat y_T$ be the direct TOTAL prediction and $\hat y_i$ the prediction for ZIP $i$. We also measure the mean absolute aggregation gap,
+\begin{equation}
+\mathrm{Gap}=\frac{1}{N_T}\sum_{j=1}^{N_T}\Bigl|\hat y_{T,j}-\sum_{i=1}^{9}\hat y_{i,j}\Bigr|.
+\end{equation}
+A gap of zero indicates additive consistency, not perfect accuracy.
+
+\section{Models and Forecast Reconciliation}
+\subsection{Seasonal and Random Forest Baselines}
+
+\textbf{Seasonal methods.} For origin $t$ and horizon $h\in\{1,\dots,7\}$, seasonal naive uses $\hat y_{t+h}=y_{t+h-7}$. The weekday-mean baseline averages the last $K$ observed occurrences of the target weekday:
+\begin{equation}
+\hat y_{t+h}=\frac{1}{K}\sum_{k=1}^{K}y_{t+h-7k}.
+\end{equation}
+We compare $K\in\{1,4,8,13,26,52\}$ on validation. The selected 52-week setting has ZIP MAE 8.1154, compared with 10.8146 for seasonal naive. Eight weeks gives 8.1204, so the preference for 52 weeks is numerically small, not evidence of a significant difference.
+
+\textbf{Random Forest.} We use direct multi-output regression: one feature vector maps to all seven future daily counts, rather than feeding earlier predictions back into subsequent steps. Historical features comprise lags 0--7, 13, 14, 20, 21, and 27 relative to the origin, and rolling means and standard deviations over 7, 14, and 28 days. Future weekday, weekend, month, and holiday indicators are known inputs. ZIP one-hot indicators distinguish locations.
+
+A pooled ZIP model shares training examples across the nine locations; a separate TOTAL model avoids mixing the much larger aggregate target into the same squared-error objective. Four configurations are evaluated on validation before fixing the ZIP and TOTAL models. The selected models use 100 trees, minimum leaf size 4, \texttt{max\_features=0.7}, and unrestricted maximum depth, with \texttt{random\_state=42}. Leaf-size constraints and randomized feature selection control model complexity and tree similarity \citep{sklearn}. The ZIP validation MAE is 8.2819. 
+
+\subsection{Pretrained Time-Series Models and Context}
+\label{sec:models}
+
+We compare Chronos-Bolt, Moirai-2, TiRex-2, TimesFM-2.5, Chronos-2, and TimesFM-3.0 using the released model families \citep{chronosgh,moiraihf,tirexhf,timesfmgh}. Parameters remain frozen: no foundation model is fine-tuned on Austin data. Configuration selection on validation is still necessary, so ``zero-shot'' does not mean ``without model selection.'' \sg{M4}\todo{Jisu: give the exact checkpoint of every model. Known from code: \texttt{amazon/chronos-2}, \texttt{NX-AI/TiRex-2}; reference list: \texttt{Salesforce/moirai-2.0-R-small}. Missing: Chronos-Bolt size, TimesFM-2.5 and TimesFM-3.0 IDs.}
+
+The detailed Chronos-2 search evaluates context caps of 90, 365, 730, and 1,096 days and independent versus joint-ZIP inference. In the joint setting, ZIP series are processed together while TOTAL is predicted separately. A context cap is an upper bound: actual inputs contain only history available at the origin. The tuning file contains 176 Chronos-2 configurations; selection uses ZIP MAE rather than a mixed-scale ZIP/TOTAL score.
+
+\textbf{Calendar and department inputs.} Calendar encoding uses sine/cosine pairs for weekday and month, weekend and holiday flags, and holiday categories, for 18 full-calendar features. The holiday vocabulary is constructed from the training period. Department features use the five leading training-period departments plus OTHER: Transportation, Austin Resource Recovery, Austin Police Department, Development Services Department, and Animal Services Office. The top five account for approximately 74.08\% of training requests.
+
+We compare six historical department counts with twelve rolling shares: six groups across 7- and 28-day windows. For department $d$, ZIP $i$, and historical date $u$,
+\begin{equation}
+s^{(w)}_{i,d,u}=\frac{\sum_{r=0}^{w-1}c_{i,d,u-r}}{\sum_{r=0}^{w-1}y_{i,u-r}},\qquad w\in\{7,28\}.
+\end{equation}
+Zero-denominator shares are set to zero. Department inputs are historical only; their future realized values are never supplied.
+
+
+The selected Chronos-2 configuration uses expanding history capped at 1,096 days, joint ZIP inference, full calendar information, and 7-/28-day department shares. Its median forecast is the point prediction. Validation ZIP MAE/RMSE are 7.4731/11.6346. Exported point forecasts are clipped at zero to respect the nonnegative-count task.
+
+\subsection{Hierarchical Reconciliation}
+
+Let $\hat{\mathbf y}$ contain nine ZIP forecasts followed by the independent TOTAL forecast, and define
+\begin{equation}
+\mathbf S=\begin{bmatrix}\mathbf I_9\\ \mathbf 1_9^{\top}\end{bmatrix},\qquad \tilde{\mathbf y}=\mathbf S\mathbf b,\quad \mathbf b\ge 0.
+\end{equation}
+Any forecast constructed this way is coherent. Reconciliation is a post-processing step; it does not retrain the foundation model \citep{fpp3}.
+
+\textbf{Bottom-up and top-down.} Bottom-up preserves ZIP predictions and replaces TOTAL with their sum. Top-down preserves the direct TOTAL and allocates it using predicted ZIP proportions:
+\begin{equation}
+\tilde y_i=\hat y_T\,\frac{\hat y_i}{\sum_{k=1}^{9}\hat y_k}.
+\end{equation}
+If the denominator is zero, the original implementation uses recent 28-day observed proportions, falling back to uniform shares if needed. Bottom-up cannot change ZIP errors; top-down cannot change TOTAL errors, apart from floating-point roundoff.
+
+\textbf{Nonnegative least-squares methods.} OLS solves $\min_{\mathbf b\ge0}\|\mathbf S\mathbf b-\hat{\mathbf y}\|_2^2$. Structural WLS instead solves
+\begin{equation}
+\min_{\mathbf b\ge 0}(\mathbf S\mathbf b-\hat{\mathbf y})^{\top}\mathbf D^{-1}(\mathbf S\mathbf b-\hat{\mathbf y}),\quad \mathbf D=\mathrm{diag}(1,\dots,1,9).
+\end{equation}
+\rep{M5}{Thus, WLS downweights the TOTAL adjustment by a factor of nine.}{Thus, a deviation in TOTAL is penalized nine times less than a deviation in an individual ZIP, so TOTAL absorbs more of the adjustment.} These objectives minimize changes to the base forecasts, not errors against future observations. The nonnegative problems use SciPy's NNLS solver \citep{scipy}; this structural weighting is not covariance-estimated MinT.
+
+\textbf{Global blending.} Let $B=\sum_{i=1}^{9}\hat y_i$ be the bottom-up TOTAL and $\hat y_T$ the independent TOTAL forecast. Global blending combines these two estimates using a single validation-tuned weight per model:
+\begin{equation}
+\tilde y_T=(1-\alpha)B+\alpha\hat y_T,\qquad 0\le\alpha\le1.
+\end{equation}
+For $B>0$, each ZIP forecast is rescaled proportionally:
+\begin{equation}
+\tilde y_i=\hat y_i\,\frac{\tilde y_T}{B},\qquad i=1,\dots,9.
+\end{equation}
+Consequently, $\sum_i\tilde y_i=\tilde y_T$, preserving predicted ZIP shares and ensuring coherence. The endpoints $\alpha=0$ and $\alpha=1$ recover bottom-up and top-down, respectively. For example, if $B=100$, $\hat y_T=110$, and $\alpha=0.45$, the reconciled TOTAL is 104.5 and each ZIP is scaled by 1.045. This is an illustrative example, not an experimental result. The separately reported calendar-aware variant is not assumed to use the same fixed weight\rep{M6}{; its exact rule remains unspecified.}{.} \todo{Jisu: define the calendar-aware rule (formula, how calendar enters the weight, tuning grid) and report its validation ZIP/TOTAL MAE; if this is not possible, remove the variant.}
+\cmt{M6}{Recomputing global blending from the saved Chronos-2 forecasts reproduces Table~\ref{tab:recval} exactly at $\alpha=0.85$ (7.427 / 37.545). On a 0.05 grid, however, validation ZIP MAE is lowest at $\alpha=0.75$ (7.4250 vs.\ 7.4270), while $\alpha=0.85$ minimizes validation TOTAL MAE. Please state the grid and the selection criterion.}
+
+\section{Results}
+
+\begin{table}[t]
+\caption{Original demand-only benchmark. Errors are ZIP-level; context is the maximum input length in days.}
+\label{tab:bench}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Model & Context & Val.\ MAE & Test MAE &  RMSE\\
+\midrule
+Chronos-Bolt & 512 & 8.04 & 6.59 & 8.86\\
+Moirai-2 & 1096 & 7.70 & 6.04 & 8.34\\
+TiRex-2 & 1096 & 7.69 & 6.14 & 8.37\\
+TimesFM-2.5 & 1096 & 7.59 & 5.94 & 8.16\\
+Chronos-2 & 730 & \rep{M7}{7.56}{7.55} & 5.87 & 8.11\\
+TimesFM-3.0 & 1096 & \textbf{7.53} & \textbf{5.84} & \textbf{8.02}\\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright
+\cmt{M7}{\texttt{tsfm\_validation\_tuning.csv} gives 7.5547 for demand-only / 730 / independent, which rounds to 7.55.}
+\end{table}
+
+\begin{table}[t]
+\caption{Contextual comparison: test ZIP MAE at a 1,096-day cap. Department counts/shares also include calendar inputs. Bold marks the lowest displayed error within each model, not test-based selection.}
+\label{tab:context}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Model & Demand & Calendar & Counts & Shares\\
+\midrule
+Chronos-2 & 5.943 & 5.793 & \textbf{5.786} & 5.824\\
+TimesFM-3.0 & 5.813 & \textbf{5.714} & 5.716 & 5.816\\
+TiRex-2 & 6.129 & 6.147 & 6.115 & \textbf{6.096}\\
+Moirai-2 & \textbf{6.468} & 7.200 & 7.117 & 8.763\\
+TimesFM-2.5$^{*}$ & \textbf{5.938} & 5.954 & 6.026 & 6.361\\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize
+Native inputs: joint ZIP, TOTAL separate. \del{M8}{$^{*}$The source presentation does not define this marker; no undocumented adapter setting is inferred.}
+\todo{Jisu: define $^{*}$ or remove it; add validation MAE for each cell (here or in the appendix) so readers can see the TimesFM-3.0 configuration was chosen on validation.}
+\end{table}
+
+\subsection{Demand-Only Benchmark}
+
+Table~\ref{tab:bench} reports the original demand-only comparison. TimesFM-3.0 has the lowest validation and test MAE among the six models, with test ZIP MAE/RMSE of 5.84/8.02. All six have lower test ZIP MAE than the 52-week mean (6.93); \rep{M9}{the stronger models also outperform}{five of the six (all except Chronos-Bolt) also outperform} Random Forest (6.24). The latter uses calendar and ZIP information, so this comparison should not be described as feature-matched.
+
+\subsection{Incremental Value of Contextual Information}
+
+Table~\ref{tab:context} evaluates contextual inputs with a common 1,096-day cap. Its demand-only rows are a separate comparison from Table~\ref{tab:bench}; different context and inference settings mean the numbers should not be interchanged. Calendar information reduces Chronos-2 MAE from 5.943 to 5.793 and TimesFM-3.0 MAE from 5.813 to 5.714. It does not improve every backbone.
+
+Department information has mixed effects. Counts slightly improve Chronos-2 relative to calendar alone, and shares help TiRex-2, while both representations \rep{M10}{worsen Moirai-2 in this comparison.}{leave Moirai-2 worse than its demand-only input (7.117 and 8.763 versus 6.468).} These results do not support a universal benefit from additional inputs.  Although Chronos-2 counts have the lower test score, shares remain the configuration selected on validation; test results are not used to revise that choice.
+
+\begin{table*}[t]
+\caption{Original held-out comparison on 26 shared seven-day windows. Chronos-2 uses its validation-selected calendar-plus-department-share configuration. Top-down is the selected coherent method in the original Chronos-only experiment, not the winner of the later extended reconciliation search.}
+\label{tab:test}
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Method & ZIP MAE & ZIP RMSE & TOTAL MAE & TOTAL RMSE & Mean gap\\
+\midrule
+Seasonal naive (7d) & 8.133 & 11.195 & 36.363 & 49.204 & 0.000\\
+Weekday mean (52w) & 6.934 & 9.570 & 37.030 & 51.950 & 0.000\\
+Random Forest & 6.245 & 8.502 & 29.672 & 38.639 & 11.163\\
+Chronos-2 raw & \textbf{5.824} & \textbf{8.031} & \textbf{26.951} & \textbf{34.432} & 9.666\\
+Chronos-2 top-down & 5.867 & 8.108 & \textbf{26.951} & \textbf{34.432} & 0.000\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Conventional Models and the Selected Chronos-2}
+
+Table~\ref{tab:test} gives the detailed test results supported by the exported metric files. Raw contextual Chronos-2 improves ZIP MAE by 6.74\% relative to Random Forest and 28.39\% relative to seasonal naive. It also has the lowest TOTAL MAE and RMSE among these original comparators. The ranking is not identical across levels: the 52-week mean improves ZIP accuracy over seasonal naive, but has worse TOTAL MAE and RMSE. Averaging out local noise does not guarantee the best aggregate forecast. 
+
+\begin{table}[t]
+\caption{Extended validation reconciliation comparison: ZIP / TOTAL MAE on 25 shared windows. Bold marks the best ZIP MAE for each backbone.}
+\label{tab:recval}
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Method & Chronos-2 & TimesFM-3.0\\
+\midrule
+Raw & 7.473 / 37.669 & 7.455 / 37.800\\
+Bottom-up & 7.473 / 39.244 & 7.455 / 37.942\\
+Top-down & 7.436 / 37.669 & 7.472 / 37.800\\
+Nonnegative OLS & 7.471 / 37.576 & 7.466 / 37.661\\
+Nonnegative WLS & 7.449 / 37.948 & 7.445 / 37.411\\
+Global blending & \textbf{7.427} / 37.545 & \textbf{7.441} / 37.413\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{\rep{M11}{Final test ZIP comparison, as reported in the final presentation. TimesFM extension results are distinct from the original Chronos-2 export and from the demand-only benchmark.}{Final test ZIP MAE comparison. TimesFM-3.0 rows use the}\ \todo{input configuration}\ \ins{M11}{setting and are not directly comparable with the demand-only benchmark in Table~\ref{tab:bench}.}}
+\label{tab:final}
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Method & Test ZIP MAE\\
+\midrule
+TimesFM-3.0 calendar-aware & \textbf{5.64}\\
+TimesFM-3.0 top-down & 5.67\\
+TimesFM-3.0 raw & 5.72\\
+Chronos-2 raw & 5.82\\
+Chronos-2 top-down & 5.87\\
+Random Forest & 6.24\\
+Weekday mean (52w) & 6.93\\
+Seasonal naive (7d) & 8.13\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reconciliation: Validation and Test}
+
+The extended validation comparison is shown in Table~\ref{tab:recval}. Global blending obtains the lowest ZIP MAE for both backbones, with selected weights $\alpha=0.85$ for Chronos-2 and $\alpha=0.45$ for TimesFM-3.0, assigning 85\% and 45\% weight to their independent TOTAL forecasts, respectively. The improvement over raw forecasts is small. For TimesFM-3.0, WLS has marginally lower TOTAL MAE than global blending (37.411 versus 37.413), illustrating that the selection metric matters.
+
+In the original Chronos-2 experiment, top-down improves validation ZIP MAE from 7.4731 to 7.4355 (0.50\%) but worsens test ZIP MAE from 5.8242 to 5.8668 (0.73\%). Test RMSE similarly increases from 8.0309 to 8.1085. Meanwhile, the mean aggregation gap falls from 9.6658 to approximately $1.5\times10^{-14}$, and TOTAL accuracy is unchanged, as required by the method.  The seasonal baselines are already coherent because the same linear operations are applied to additive histories.
+
+Table~\ref{tab:final} includes the final TimesFM-3.0 extension. Its calendar-aware result has the lowest reported test ZIP MAE, 5.64. \rep{M12}{The final summary reports}{This is a} 1.35\% ZIP MAE reduction and \ins{M12}{a} 2.34\% TOTAL MAE reduction relative to raw TimesFM-3.0, with TOTAL MAE decreasing from 24.24 to 23.67 and mean gap from 10.90 to zero. \del{M12}{Reported percentages and rounded scores are retained separately.} \todo{Jisu: say which TimesFM-3.0 input configuration ``raw'' is (5.72 matches neither Table~\ref{tab:bench} nor the calendar column of Table~\ref{tab:context}; the 1.35\% implies 5.716, the calendar + counts cell) and that it was chosen on validation; report Table~\ref{tab:final} with three decimals.}
+A separate global-blending test row is not available, so its validation advantage is not presented as a measured test advantage.
+
+\subsection{Variation Across ZIP Codes and Horizons}
+
+The original diagnostic plots in Appendix~\ref{app:diag} show that raw Chronos-2 has lower MAE than Random Forest in all nine ZIP codes, while reconciliation helps some locations and hurts others. ZIPs 78702 and 78705 have larger absolute errors than 78756; without normalization, this does not establish that they are intrinsically harder to forecast.
+
+Horizon errors are not monotonic. All original ZIP models show a peak at horizon four. Because test windows start on Tuesdays, horizon four always corresponds to Friday, the highest-demand training weekday. Horizon and weekday are therefore confounded in this protocol: the plot cannot isolate degradation due only to forecasting farther ahead. The TOTAL raw and top-down curves overlap because top-down preserves the direct aggregate prediction.
+
+\section{Discussion, Limitations, and Practical Impact}
+\label{sec:disc}
+
+Pretrained transfer is useful here, but extra features and reconciliation are not uniformly beneficial. Chronos-2 top-down shows that validation gains may not persist on test. We report descriptive differences, without confidence intervals or significance tests.
+
+
+The study covers nine ZIP codes, three years, and one held-out half-year. These choices limit geographic and temporal generalization. Calendar variables cannot anticipate every demand shock, and observed requests may not capture all underlying service needs. We cannot fully rule out overlap between foundation-model pretraining data and related public datasets. The broader TSFM comparison and the four-trial RF search also have different tuning scopes, so this is an applied benchmark rather than a computation-matched contest. 
+
+Coherent forecasts could support planning across local and aggregate service areas, but request counts alone do not determine staffing. Deployment would require service durations, priorities, available capacity, and operational validation. Future work includes broader geographic coverage, forecast-available weather and events,  probabilistic forecasts, covariance-based reconciliation, and temporally paired block-bootstrap comparisons.
+
+\section{Conclusion}
+
+Pretrained forecasting is competitive for this Austin 311 task, and the strongest models outperform the conventional baselines without fine-tuning.  Calendar information helps selected backbones, while department features have mixed effects. Reconciliation eliminates cross-level inconsistency, but its test-accuracy effect depends on the backbone and method. The main lesson is to evaluate accuracy, information use, and coherence separately under a shared, leakage-controlled protocol.
+
+\section{Code, Reuse, and AI-Assistance Disclosure}
+
+\textbf{Project repository:} \textit{[GitHub repository link to be added].} \sg{M13}\todo{All: add the repository URL; the README should say which script produces each table and figure.}
+
+\begin{insblock}{M14}
+\textbf{Code reuse.} We used the released inference packages without modification: \texttt{chronos} (\texttt{Chronos2Pipeline}) for Chronos-2, \texttt{tirex2} for TiRex-2, and {\color{todoc}\sffamily\footnotesize\bfseries [TODO Jisu: packages for Chronos-Bolt, Moirai-2, TimesFM-2.5 and TimesFM-3.0]}, together with scikit-learn's \texttt{RandomForestRegressor} and SciPy's \texttt{nnls}. Data aggregation, feature construction, rolling-origin evaluation, reconciliation and all plots were written by the team.
+\end{insblock}
+
+ChatGPT assisted with portions of the conventional-baseline and reconciliation code, debugging, execution of baseline/post-processing notebooks, explanations, and report/LaTeX drafting. \ins{M15}{Claude (Anthropic) was used to cross-check reported numbers against the saved outputs and to suggest report edits.} The team's contributions include defining the forecasting task and experimental protocol, preparing data, configuring and running experiments, integrating outputs, and interpreting results. \todo{Each member: confirm which AI tools you used and for which files.}
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}\small
+
+\bibitem[Amazon Science(n.d.)]{chronosgh}
+Amazon Science. Chronos: Pretrained models for time series forecasting. GitHub repository. Accessed December 2, 2026. \url{https://github.com/amazon-science/chronos-forecasting}.
+
+{\color{insc}
+\bibitem[Ansari et~al.(2024)]{ansari2024chronos}
+\sg{M2}Ansari, A.~F., Stella, L., Turkmen, C., et~al. Chronos: Learning the language of time series. \emph{Transactions on Machine Learning Research}, 2024.
+
+\bibitem[Ansari et~al.(2025)]{ansari2025chronos2}
+\sg{M2}Ansari, A.~F., et~al. Chronos-2: From univariate to universal forecasting. arXiv:2510.15821, 2025.
+
+\bibitem[Auer et~al.(2025)]{auer2025tirex}
+\sg{M2}Auer, A., Podest, P., Klotz, D., B\"ock, S., Klambauer, G., and Hochreiter, S. TiRex: Zero-shot forecasting across long and short horizons with enhanced in-context learning. In \emph{Advances in Neural Information Processing Systems}, 2025. arXiv:2505.23719.
+
+\bibitem[Breiman(2001)]{breiman2001}
+\sg{M2}Breiman, L. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.
+
+\bibitem[Cheng et~al.(2022)]{cheng2022miami}
+\sg{M2}Cheng, S., Ganapati, S., Narasimhan, G., and Yusuf, F.~B. A machine learning-based analysis of 311 requests in the Miami-Dade County. \emph{Growth and Change}, 53(4):1627--1645, 2022.
+}
+
+\bibitem[City of Austin(n.d.)]{cityofaustin}
+City of Austin. Austin 311 public data. City of Austin Open Data, dataset xwdj-i9he. Accessed December 2, 2026. \url{https://data.austintexas.gov/d/xwdj-i9he}.
+
+{\color{insc}
+\bibitem[Das et~al.(2024)]{das2024timesfm}
+\sg{M2}Das, A., Kong, W., Sen, R., and Zhou, Y. A decoder-only foundation model for time-series forecasting. In \emph{Proceedings of the 41st International Conference on Machine Learning}, 2024.
+}
+
+\bibitem[Google Research(n.d.)]{timesfmgh}
+Google Research. TimesFM. GitHub repository. Accessed December 2, 2026. \url{https://github.com/google-research/timesfm}.
+
+\bibitem[Hyndman and Athanasopoulos(2021)]{fpp3}
+Hyndman, R.~J. and Athanasopoulos, G. \emph{Forecasting: Principles and Practice}. 3rd edition, OTexts, Melbourne, Australia, 2021. Chapter 11: Forecasting hierarchical and grouped time series. \url{https://otexts.com/fpp3/reconciliation.html}.
+
+\bibitem[NX-AI(n.d.)]{tirexhf}
+NX-AI. TiRex-2: Generalizing TiRex to multivariate data and streaming. Hugging Face model card. Accessed December 2, 2026. \url{https://huggingface.co/NX-AI/TiRex-2}.
+
+\bibitem[Salesforce AI Research(n.d.)]{moiraihf}
+Salesforce AI Research. Moirai-2.0-R-Small. Hugging Face model card. Accessed December 2, 2026. \url{https://huggingface.co/Salesforce/moirai-2.0-R-small}.
+
+\bibitem[Scikit-learn developers(n.d.)]{sklearn}
+Scikit-learn developers. RandomForestRegressor. Scikit-learn documentation. Accessed December 2, 2026. \url{https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestRegressor.html}.
+
+\bibitem[SciPy developers(n.d.)]{scipy}
+SciPy developers. scipy.optimize.nnls. SciPy documentation. Accessed December 2, 2026. \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.nnls.html}.
+
+{\color{insc}
+\bibitem[Wickramasuriya et~al.(2019)]{wickramasuriya2019}
+\sg{M2}Wickramasuriya, S.~L., Athanasopoulos, G., and Hyndman, R.~J. Optimal forecast reconciliation for hierarchical and grouped time series through trace minimization. \emph{Journal of the American Statistical Association}, 114(526):804--819, 2019.
+
+\bibitem[Woo et~al.(2024)]{woo2024moirai}
+\sg{M2}Woo, G., Liu, C., Kumar, A., Xiong, C., Savarese, S., and Sahoo, D. Unified training of universal time series forecasting transformers. In \emph{Proceedings of the 41st International Conference on Machine Learning}, 2024.
+}
+\end{thebibliography}
+
+\cmt{M2}{Details checked online for Chronos-2, TiRex and Cheng et al.; double-check the others when moving them into the \texttt{.bib} file.}
+
+\clearpage
+\appendix
+
+\section{Configuration and Reproducibility Details}
+\subsection{Baseline Selection}
+
+Table~\ref{tab:wm} gives the full weekday-mean comparison. The selected 52-week average uses the last 52 observations of the \emph{same weekday}, not all days in the previous year. Both it and seasonal naive are coherent when applied to the additive panel with the same weights across levels.
+
+\begin{table}[h]
+\caption{Weekday-mean validation grid.}
+\label{tab:wm}
+\centering\small
+\begin{tabular}{rr}
+\toprule
+Lookback $K$ (weeks) & Validation ZIP MAE\\
+\midrule
+1 & 10.8146\\ 4 & 8.4832\\ 8 & 8.1204\\ 13 & 8.1762\\ 26 & 8.3117\\ 52 & \textbf{8.1154}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rf} records the four RF configurations. All use 100 trees and seed 42; the selected setting is the third row for both the ZIP and TOTAL models. Minimum leaf size 4 requires at least four training samples per leaf. A maximum-feature fraction of 0.7 restricts the candidate features considered at a split, while unrestricted maximum depth still allows other stopping criteria.
+
+\begin{table}[h]
+\caption{Random Forest validation search.}
+\label{tab:rf}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccc}
+\toprule
+Trial & Max.\ depth & Min.\ leaf & Max.\ features\\
+\midrule
+1 & 10 & 2 & 0.7\\
+2 & 16 & 2 & 0.7\\
+\textbf{3} & \textbf{None} & \textbf{4} & \textbf{0.7}\\
+4 & 16 & 8 & 1.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The original baseline record contains 697 training origins, giving 6,273 pooled ZIP examples and 697 TOTAL examples. Feature dimensions are 56 and 47, respectively, and each response has seven outputs. Training targets are restricted to the training interval. The model parameters remain fixed during validation and testing while observed history is updated at each origin.
+
+\subsection{Prediction Files and Integrity Checks}
+
+The standard prediction schema is \texttt{split}, \texttt{forecast\_origin}, \texttt{target\_date}, \texttt{zip\_code}, \texttt{horizon}, \texttt{model}, and \texttt{y\_pred}. The selected Chronos-2 exports contain 1,750 validation rows and 1,820 test rows. The key consisting of split, origin, target date, and ZIP is unique; all predictions are finite, and horizons range from one to seven. The exported label \texttt{Selected\_TSFM} refers to the configuration in \texttt{tsfm\_settings.json}, not an additional model.
+
+The exact selected configuration is \texttt{amazon/chronos-2}, context cap 1,096, horizon seven, \texttt{joint\_zip}, full calendar, and top-five-plus-OTHER rolling proportions over 7 and 28 days. Point forecasts use the 0.5 quantile. The test script freezes these settings rather than searching on test errors. CPU post-processing can evaluate saved forecasts without rerunning GPU inference.
+
+\subsection{\rep{M16}{Evidence Scope and Remaining Reproducibility Limits}{Reproducibility}}
+
+\del{M16}{The detailed Chronos-2 scores in Table 4 can be checked against the daily counts and exported prediction files; the supplied comparison, coherence, and reconciliation-effect CSVs provide the baseline and post-processing summaries. The six-model benchmark, contextual comparison, and TimesFM-3.0 extension are recorded in the final presentation. They are separate experimental tables and should not be merged into an assumed common configuration.}
+\ins{M16}{All scores for the Chronos-2 pipeline and the conventional baselines (Table~\ref{tab:test}; the Chronos-2 bottom-up, top-down, OLS and WLS rows of Table~\ref{tab:recval}; Figures~\ref{fig:horizon}--\ref{fig:zip}) are recomputed from saved predictions by a CPU-only evaluation script that does not retrain any model. It aligns 17,850 prediction rows (five methods, 25 validation and 26 test windows) with the observed counts and runs 195 automated checks, including a complete $1{,}096\times10$ panel, TOTAL equal to the nine-ZIP sum, department counts that partition each daily count, unique prediction keys, horizons from one to seven, and identical windows across methods; all checks pass. The six-model benchmark, the contextual comparison and the TimesFM-3.0 extension are separate experiments and should not be merged into a common configuration.} \todo{Jisu: name the scripts that produce Tables~\ref{tab:bench}, \ref{tab:context}, \ref{tab:recval} (TimesFM-3.0 column) and \ref{tab:final}.}
+
+\del{M16}{The updated presentation specifies the global blending formula and weight convention. The archived material does not include the complete TimesFM-3.0 prediction export or the global/calendar-aware blending code. Full reproduction of those extension results requires the exact model configuration, weight-search grid, zero-sum handling for global blending, calendar-aware rule, and associated outputs. In particular, global blending's validation scores are not substituted for the calendar-aware test results. Software versions, checkpoint revisions, and GPU hardware should also be recorded alongside the released code; no hardware-normalized runtime claim is made here.}
+\ins{M16}{\textbf{Software.} Baselines and reconciliation used Python 3.13.5, NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0 and scikit-learn 1.8.0 on CPU; evaluation used Python 3.12.4 with NumPy 2.3.5, pandas 2.2.3 and Matplotlib 3.10.8. Pretrained-model inference used} \todo{Jisu: GPU model and versions of PyTorch, chronos, tirex2, timesfm, uni2ts}\ins{M16}{.}
+\cmt{M16}{Once the TimesFM-3.0 predictions and blending code are in the repository, this subsection no longer needs any caveat.}
+
+\clearpage
+\section{Additional Test Diagnostics}
+\label{app:diag}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{02_test_by_horizon.pdf}
+\caption{Original test MAE by forecast horizon, separately for ZIPs and TOTAL. ``Chronos-2 reconciled'' denotes top-down allocation using predicted ZIP shares. TOTAL raw and reconciled predictions coincide. Because test windows start on Tuesday, horizon four is Friday; horizon and weekday effects cannot be separated by this plot. }
+\label{fig:horizon}
+\end{figure*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{03_test_by_zip.pdf}
+\caption{Original test MAE by ZIP code. Raw Chronos-2 improves on Random Forest at each selected ZIP, but top-down reconciliation has heterogeneous effects. Absolute errors are not scale-adjusted measures of regional predictability. These plots exclude the later TimesFM-3.0 extensions. }
+\label{fig:zip}
+\end{figure*}
+
+\clearpage
+\section{Peer Assessment: Team Contributions}
+\cmt{M17}{The instructions require the peer assessment as a separate one-page document (one per team). Consider moving this appendix into that file instead of the report.}
+
+\subsection{Xiner Tan: Data and Evaluation}
+Xiner Tan was responsible for data preparation, daily aggregation, selection of the study ZIP codes, and alignment of the chronological splits and forecast windows. This role maintained the common ZIP--TOTAL evaluation setup, assembled the model-comparison, coherence, and reconciliation-effect summaries, and produced the overall, per-ZIP, and per-horizon visualizations. She also integrated results into the presentation's data, evaluation, and conclusion sections. 
+
+\subsection{Cihang Huang: Conventional Models and Reconciliation}
+Cihang Huang developed the seasonal-naive and weekday-mean baselines, implemented the direct seven-output Random Forest workflow, and performed validation-based baseline selection. This role engineered historical lags, rolling statistics, calendar inputs, and ZIP identity features. He also implemented and evaluated the original Chronos-2 reconciliation methods---bottom-up, top-down, nonnegative OLS, and structural WLS---and prepared prediction exports, summary metrics, and documentation for team integration. The baseline and reconciliation presentation sections were part of this role.
+
+\subsection{Jisu Kim: Pretrained Models and Contextual Inputs}
+Jisu Kim was responsible for pretrained time-series forecasting, context-length and inference-mode comparisons, and calendar/service feature experiments without fine-tuning. This role extracted and encoded department information, performed validation-based configuration selection, evaluated the selected TSFM on held-out windows, and exported standardized predictions and settings for reconciliation and evaluation. \rep{M17}{Member C}{Jisu Kim} prepared the presentation sections comparing pretrained models and contextual information.
+
+\subsection{Team Contributions}
+All team members agreed that although each person had a different role, they all made equal contributions to this project.
+
+\end{document}

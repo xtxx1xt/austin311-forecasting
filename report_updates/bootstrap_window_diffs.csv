@@ -1,0 +1,4 @@
+model_a,model_b,mean_diff,ci_low,ci_high,windows_b_better,windows
+RandomForest_Direct7,Chronos2_Calendar_DepartmentShares_Raw,0.4207387339148575,0.1458083308202701,0.6804372383187992,19,26
+Chronos2_Reconciled_TopDown_ForecastProportions,Chronos2_Calendar_DepartmentShares_Raw,0.04256330902838135,-0.08399339833052227,0.1621431058119955,16,26
+SeasonalWeekdayMean_Selected,RandomForest_Direct7,0.6886883128917549,0.2145440576524668,1.2389768798425438,18,26

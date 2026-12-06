@@ -1,0 +1,16 @@
+{
+    "model": "amazon/chronos-2",
+    "context_length": 1096,
+    "context_policy": "expanding",
+    "prediction_length": 7,
+    "mode": "joint_zip",
+    "calendar": "full",
+    "department_top_k": 5,
+    "include_other": true,
+    "department_representation": "rolling_proportions",
+    "rolling_windows": [7, 28],
+    "validation_zip_mae": 7.473147,
+    "validation_zip_rmse": 11.634626,
+    "selection_metric": "ZIP MAE",
+    "fine_tuning": false
+}

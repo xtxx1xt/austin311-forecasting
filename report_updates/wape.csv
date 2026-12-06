@@ -1,0 +1,11 @@
+level,model,WAPE_pct
+TOTAL,Chronos2_Calendar_DepartmentShares_Raw,12.073695052429477
+TOTAL,Chronos2_Reconciled_TopDown_ForecastProportions,12.073695052429477
+TOTAL,RandomForest_Direct7,13.292850455953156
+TOTAL,SeasonalNaive_7d,16.290060552355634
+TOTAL,SeasonalWeekdayMean_Selected,16.589130113720277
+ZIP,Chronos2_Calendar_DepartmentShares_Raw,23.48256714443953
+ZIP,Chronos2_Reconciled_TopDown_ForecastProportions,23.654178182170256
+ZIP,RandomForest_Direct7,25.178943962616398
+ZIP,SeasonalNaive_7d,32.791808201644265
+ZIP,SeasonalWeekdayMean_Selected,27.955666890093116

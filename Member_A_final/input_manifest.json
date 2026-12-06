@@ -1,0 +1,92 @@
+[
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/Member B final/reconciliation_before_after.csv",
+    "copy": "inputs/Member_B_final/reconciliation_before_after.csv",
+    "sha256": "99425f0da8ac60fb893362647874592de3a41644b8a95bcbceb39ea185aba585",
+    "bytes": 802
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/Member B final/member_b_final_test_predictions.csv",
+    "copy": "inputs/Member_B_final/member_b_final_test_predictions.csv",
+    "sha256": "65cc86bd890666c2ddebd2ad498be5260107941f5dbf4cc453076a99aceb5725",
+    "bytes": 723826
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/Member B final/final_test_metrics.csv",
+    "copy": "inputs/Member_B_final/final_test_metrics.csv",
+    "sha256": "a03e533ddff5a0888967819c35a6d45fb3125b27319b9bb14bf1b350e40b7305",
+    "bytes": 847
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/Member B final/Member_B_Austin311.ipynb",
+    "copy": "inputs/Member_B_final/Member_B_Austin311.ipynb",
+    "sha256": "778e2013e0c16946e6e8af3c4a94e5bd6735b510a2455d7be8c73f02f5e0771e",
+    "bytes": 665818
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/Member B final/member_b_report_summary.md",
+    "copy": "inputs/Member_B_final/member_b_report_summary.md",
+    "sha256": "6181959eaf87f81198f635f01267fc501ddb17d4ba72256f3894dc6838bba2cd",
+    "bytes": 6258
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/Member B final/member_b_validation_predictions.csv",
+    "copy": "inputs/Member_B_final/member_b_validation_predictions.csv",
+    "sha256": "ef89445304aab7900a8aae9aa34e3880c7f519c3ebbbf024450fff85101d014c",
+    "bytes": 748284
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/member_c_outputs/evaluate_best_tsfm_test.py",
+    "copy": "inputs/member_c_outputs/evaluate_best_tsfm_test.py",
+    "sha256": "ad5ddc827bd098b94cd168588500405830a9bda0b79b827f0df0f3df717c9050",
+    "bytes": 21205
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/member_c_outputs/tsfm_settings.json",
+    "copy": "inputs/member_c_outputs/tsfm_settings.json",
+    "sha256": "dc13afa0ab19d08ccb49166b1e0a176dd8f3ec6ac66cc4aec736098639442b47",
+    "bytes": 453
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/member_c_outputs/tsfm_test_predictions.csv",
+    "copy": "inputs/member_c_outputs/tsfm_test_predictions.csv",
+    "sha256": "163a6e6a99ff3411fe9b160f21ab94aea83d9584ff2fdc190c6c4c6d840eb941",
+    "bytes": 106849
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/member_c_outputs/feature_metadata.json",
+    "copy": "inputs/member_c_outputs/feature_metadata.json",
+    "sha256": "7e4c61ab9a208ddb341db767bdc6dd9c485eff304acd1eaab96203377cd645fe",
+    "bytes": 11885
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/member_c_outputs/ECE381K_Austin311_C.py",
+    "copy": "inputs/member_c_outputs/ECE381K_Austin311_C.py",
+    "sha256": "b920be000d16120d8fb923efcda1e77c7298423dd6c671e004b11ff5f997747d",
+    "bytes": 21028
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/member_c_outputs/tsfm_validation_predictions.csv",
+    "copy": "inputs/member_c_outputs/tsfm_validation_predictions.csv",
+    "sha256": "0fd804201317df57bd743c56a33c5b794fba8f6fdbc720c0137534109e183240",
+    "bytes": 113228
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/member_c_outputs/export_team_predictions.py",
+    "copy": "inputs/member_c_outputs/export_team_predictions.py",
+    "sha256": "8a677c73156fb78b329b4059887a30446c9846c8eee5ce1296c8657b9fda6d4f",
+    "bytes": 2447
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/member_c_outputs/department_top5.csv",
+    "copy": "inputs/member_c_outputs/department_top5.csv",
+    "sha256": "54dd24a67e8470641252ccb6c491e0d94e56001786864736bc45878d1733ccec",
+    "bytes": 472044
+  },
+  {
+    "source": "/Users/tanxiner.cici/Desktop/ECE 381K/Project/member_c_outputs/tsfm_validation_tuning.csv",
+    "copy": "inputs/member_c_outputs/tsfm_validation_tuning.csv",
+    "sha256": "cf9555a0cdd5dc43b97f708f8a9a36d08f5f0a334b3181c602ef4f41763c252d",
+    "bytes": 94341
+  }
+]

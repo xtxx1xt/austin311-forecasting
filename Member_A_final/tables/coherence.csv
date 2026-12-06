@@ -1,0 +1,11 @@
+split,model,mean_absolute_gap,max_absolute_gap,coherent_at_1e8
+test,Chronos2_Calendar_DepartmentShares_Raw,9.665837714835162,89.8223391,False
+test,Chronos2_Reconciled_TopDown_ForecastProportions,1.4679344431087786e-14,1.1368683772161603e-13,True
+test,RandomForest_Direct7,11.16291498552863,70.82508984071484,False
+test,SeasonalNaive_7d,0.0,0.0,True
+test,SeasonalWeekdayMean_Selected,1.7021793010516685e-14,5.684341886080802e-14,True
+validation,Chronos2_Calendar_DepartmentShares_Raw,9.676444966285713,77.25891499999999,False
+validation,Chronos2_Reconciled_TopDown_ForecastProportions,1.5185313324244426e-14,1.1368683772161603e-13,True
+validation,RandomForest_Direct7,14.557017974199132,74.47304811854806,False
+validation,SeasonalNaive_7d,0.0,0.0,True
+validation,SeasonalWeekdayMean_Selected,1.494169867198382e-14,5.684341886080802e-14,True

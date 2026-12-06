@@ -1,0 +1,196 @@
+check,status,detail
+daily panel completeness,PASS,"1,096 dates x (9 ZIP codes + their aggregate)"
+nonnegative integer actual counts,PASS,Request Count
+actual TOTAL equals nine-ZIP sum,PASS,maximum absolute difference=0; tolerance=0
+department counts nonnegative,PASS,5 departments plus OTHER
+department counts partition every target,PASS,maximum absolute difference=0; tolerance=0
+department aggregate department_01,PASS,maximum absolute difference=0; tolerance=0
+department aggregate department_02,PASS,maximum absolute difference=0; tolerance=0
+department aggregate department_03,PASS,maximum absolute difference=0; tolerance=0
+department aggregate department_04,PASS,maximum absolute difference=0; tolerance=0
+department aggregate department_05,PASS,maximum absolute difference=0; tolerance=0
+department aggregate department_other,PASS,maximum absolute difference=0; tolerance=0
+calendar consistent across ZIPs,PASS,"weekday, weekend, month, holiday flag"
+weekday encoding,PASS,maximum absolute difference=0; tolerance=0
+month encoding,PASS,maximum absolute difference=0; tolerance=0
+weekend encoding,PASS,maximum absolute difference=0; tolerance=0
+holiday flags binary,PASS,Holiday semantics retained as supplied; not revalidated against an external calendar.
+model set,PASS,5 supplied final comparison models
+prediction values,PASS,"Finite, nonnegative, no missing fields"
+unique prediction keys,PASS,one forecast per model/key
+horizon and dates,PASS,"horizon = target_date - origin, 1 through 7"
+validation origins,PASS,25 weekly origins
+validation complete keys: Chronos2_Calendar_DepartmentShares_Raw,PASS,"1750 aligned rows, identical dates and population"
+validation complete keys: Chronos2_Reconciled_TopDown_ForecastProportions,PASS,"1750 aligned rows, identical dates and population"
+validation complete keys: RandomForest_Direct7,PASS,"1750 aligned rows, identical dates and population"
+validation complete keys: SeasonalWeekdayMean_Selected,PASS,"1750 aligned rows, identical dates and population"
+validation complete keys: SeasonalNaive_7d,PASS,"1750 aligned rows, identical dates and population"
+validation C/B full key match,PASS,No missing or extra records
+validation C label,PASS,Selected_TSFM is relabeled explicitly in B
+validation C/B forecast equality,PASS,maximum absolute difference=0; tolerance=0
+test origins,PASS,26 weekly origins
+test complete keys: Chronos2_Calendar_DepartmentShares_Raw,PASS,"1820 aligned rows, identical dates and population"
+test complete keys: Chronos2_Reconciled_TopDown_ForecastProportions,PASS,"1820 aligned rows, identical dates and population"
+test complete keys: RandomForest_Direct7,PASS,"1820 aligned rows, identical dates and population"
+test complete keys: SeasonalWeekdayMean_Selected,PASS,"1820 aligned rows, identical dates and population"
+test complete keys: SeasonalNaive_7d,PASS,"1820 aligned rows, identical dates and population"
+test C/B full key match,PASS,No missing or extra records
+test C label,PASS,Selected_TSFM is relabeled explicitly in B
+test C/B forecast equality,PASS,maximum absolute difference=0; tolerance=0
+validation seasonal reproduction 1,PASS,maximum absolute difference=0; tolerance=1e-08
+validation seasonal reproduction 52,PASS,maximum absolute difference=2.84217094304e-14; tolerance=1e-08
+validation independent top-down ZIP formula,PASS,maximum absolute difference=1.42108547152e-14; tolerance=1e-08
+validation top-down TOTAL preserved,PASS,maximum absolute difference=1.13686837722e-13; tolerance=1e-08
+validation reconciliation coherence,PASS,maximum absolute difference=1.13686837722e-13; tolerance=1e-08
+validation top-down nonnegative,PASS,Nonnegative fractional point forecasts
+test seasonal reproduction 1,PASS,maximum absolute difference=0; tolerance=1e-08
+test seasonal reproduction 52,PASS,maximum absolute difference=2.84217094304e-14; tolerance=1e-08
+test independent top-down ZIP formula,PASS,maximum absolute difference=1.42108547152e-14; tolerance=1e-08
+test top-down TOTAL preserved,PASS,maximum absolute difference=1.13686837722e-13; tolerance=1e-08
+test reconciliation coherence,PASS,maximum absolute difference=1.13686837722e-13; tolerance=1e-08
+test top-down nonnegative,PASS,Nonnegative fractional point forecasts
+all actuals matched,PASS,No dropped targets
+validation reconciliation selection,PASS,Independent comparison of 4 coherent methods; test errors never enter selection
+final metrics full key match,PASS,All 10 model-level rows
+B final metric reproduction MAE,PASS,maximum absolute difference=3.5527136788e-15; tolerance=1e-08
+B final metric reproduction RMSE,PASS,maximum absolute difference=7.1054273576e-15; tolerance=1e-08
+B final metric reproduction n,PASS,maximum absolute difference=0; tolerance=1e-08
+C selected validation metrics ZIP,PASS,maximum absolute difference=1.91415550077e-08; tolerance=1e-05
+C selected validation metrics TOTAL,PASS,maximum absolute difference=1.49812052541e-07; tolerance=1e-05
+C selected configuration best among supplied validation rows,PASS,176 configurations supplied; not all project experiments are present
+B before/after raw,PASS,maximum absolute difference=1.7763568394e-15; tolerance=1e-08
+B before/after reconciled,PASS,maximum absolute difference=7.1054273576e-15; tolerance=1e-08
+B before/after error_reduction,PASS,maximum absolute difference=7.1054273576e-15; tolerance=1e-08
+B before/after improvement_pct,PASS,maximum absolute difference=2.06359448368e-14; tolerance=1e-08
+C context cutoff 2025-06-30,PASS,912 historical days per series
+C future fields 2025-06-30,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-07-07,PASS,919 historical days per series
+C future fields 2025-07-07,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-07-14,PASS,926 historical days per series
+C future fields 2025-07-14,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-07-21,PASS,933 historical days per series
+C future fields 2025-07-21,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-07-28,PASS,940 historical days per series
+C future fields 2025-07-28,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-08-04,PASS,947 historical days per series
+C future fields 2025-08-04,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-08-11,PASS,954 historical days per series
+C future fields 2025-08-11,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-08-18,PASS,961 historical days per series
+C future fields 2025-08-18,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-08-25,PASS,968 historical days per series
+C future fields 2025-08-25,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-09-01,PASS,975 historical days per series
+C future fields 2025-09-01,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-09-08,PASS,982 historical days per series
+C future fields 2025-09-08,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-09-15,PASS,989 historical days per series
+C future fields 2025-09-15,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-09-22,PASS,996 historical days per series
+C future fields 2025-09-22,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-09-29,PASS,1003 historical days per series
+C future fields 2025-09-29,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-10-06,PASS,1010 historical days per series
+C future fields 2025-10-06,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-10-13,PASS,1017 historical days per series
+C future fields 2025-10-13,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-10-20,PASS,1024 historical days per series
+C future fields 2025-10-20,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-10-27,PASS,1031 historical days per series
+C future fields 2025-10-27,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-11-03,PASS,1038 historical days per series
+C future fields 2025-11-03,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-11-10,PASS,1045 historical days per series
+C future fields 2025-11-10,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-11-17,PASS,1052 historical days per series
+C future fields 2025-11-17,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-11-24,PASS,1059 historical days per series
+C future fields 2025-11-24,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-12-01,PASS,1066 historical days per series
+C future fields 2025-12-01,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-12-08,PASS,1073 historical days per series
+C future fields 2025-12-08,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-12-15,PASS,1080 historical days per series
+C future fields 2025-12-15,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-12-22,PASS,1087 historical days per series
+C future fields 2025-12-22,PASS,"Only calendar features, identifiers, dates"
+C trailing share 2025-12-22 department_01 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_02 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_03 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_04 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_05 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_other 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_01 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_02 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_03 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_04 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_05 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2025-12-22 department_other 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C joint ZIP/TOTAL separation 2025-12-22,PASS,Actual helper exercised with a capture-only model; no Chronos inference
+C predict_df boundary 2025-12-229,PASS,Future contains neither targets nor historical-only department shares
+C predict_df boundary 2025-12-221,PASS,Future contains neither targets nor historical-only department shares
+C context cutoff 2024-12-31,PASS,731 historical days per series
+C future fields 2024-12-31,PASS,"Only calendar features, identifiers, dates"
+C trailing share 2024-12-31 department_01 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_02 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_03 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_04 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_05 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_other 7,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_01 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_02 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_03 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_04 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_05 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C trailing share 2024-12-31 department_other 28,PASS,maximum absolute difference=0; tolerance=1e-08
+C joint ZIP/TOTAL separation 2024-12-31,PASS,Actual helper exercised with a capture-only model; no Chronos inference
+C predict_df boundary 2024-12-319,PASS,Future contains neither targets nor historical-only department shares
+C predict_df boundary 2024-12-311,PASS,Future contains neither targets nor historical-only department shares
+C context cutoff 2025-01-07,PASS,738 historical days per series
+C future fields 2025-01-07,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-01-14,PASS,745 historical days per series
+C future fields 2025-01-14,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-01-21,PASS,752 historical days per series
+C future fields 2025-01-21,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-01-28,PASS,759 historical days per series
+C future fields 2025-01-28,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-02-04,PASS,766 historical days per series
+C future fields 2025-02-04,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-02-11,PASS,773 historical days per series
+C future fields 2025-02-11,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-02-18,PASS,780 historical days per series
+C future fields 2025-02-18,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-02-25,PASS,787 historical days per series
+C future fields 2025-02-25,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-03-04,PASS,794 historical days per series
+C future fields 2025-03-04,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-03-11,PASS,801 historical days per series
+C future fields 2025-03-11,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-03-18,PASS,808 historical days per series
+C future fields 2025-03-18,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-03-25,PASS,815 historical days per series
+C future fields 2025-03-25,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-04-01,PASS,822 historical days per series
+C future fields 2025-04-01,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-04-08,PASS,829 historical days per series
+C future fields 2025-04-08,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-04-15,PASS,836 historical days per series
+C future fields 2025-04-15,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-04-22,PASS,843 historical days per series
+C future fields 2025-04-22,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-04-29,PASS,850 historical days per series
+C future fields 2025-04-29,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-05-06,PASS,857 historical days per series
+C future fields 2025-05-06,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-05-13,PASS,864 historical days per series
+C future fields 2025-05-13,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-05-20,PASS,871 historical days per series
+C future fields 2025-05-20,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-05-27,PASS,878 historical days per series
+C future fields 2025-05-27,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-06-03,PASS,885 historical days per series
+C future fields 2025-06-03,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-06-10,PASS,892 historical days per series
+C future fields 2025-06-10,PASS,"Only calendar features, identifiers, dates"
+C context cutoff 2025-06-17,PASS,899 historical days per series
+C future fields 2025-06-17,PASS,"Only calendar features, identifiers, dates"

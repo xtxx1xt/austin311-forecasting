@@ -1,0 +1,12 @@
+{
+  "audit_checks_passed": 195,
+  "notebook_code_cells_executed": 8,
+  "supplied_input_copies_hash_verified": 15,
+  "prediction_rows": 17850,
+  "models": 5,
+  "validation_windows": 25,
+  "test_windows": 26,
+  "original_cleaning": "Accepted as already verified by user; not repeated",
+  "model_inference_rerun": false,
+  "rf_retrained": false
+}
